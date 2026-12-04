@@ -63,6 +63,32 @@ test('additive metadata fields on root, audio and entries are ignored without mu
   assert.deepEqual(Object.keys(actual.spritemap.low).sort(), ['end', 'loop', 'start']);
 });
 
+test('JSON.parse own "__proto__" additive keys on root, audio and entries do not pollute Object.prototype or output keys', () => {
+  const json = fixture('tones.sprite.json').toString('utf8');
+  const parsed = JSON.parse(
+    json
+      .replace(/^\{/, '{"__proto__":{"pollutedRoot":true},')
+      .replace(/"audio"\s*:\s*\{/, '"audio":{"__proto__":{"pollutedAudio":true},')
+      .replace(/"entries"\s*:\s*\[\s*\{/, '"entries":[{"__proto__":{"pollutedEntry":true},')
+  );
+  assert.equal(Object.hasOwn(parsed, '__proto__'), true);
+  assert.equal(Object.hasOwn(parsed.audio, '__proto__'), true);
+  assert.equal(Object.hasOwn(parsed.entries[0], '__proto__'), true);
+
+  const actual = spritemapFromMap(parsed, urls);
+  assert.equal(Object.prototype.pollutedRoot, undefined);
+  assert.equal(Object.prototype.pollutedAudio, undefined);
+  assert.equal(Object.prototype.pollutedEntry, undefined);
+  assert.deepEqual(Object.keys(actual).sort(), ['resources', 'spritemap']);
+  assert.equal(Object.hasOwn(actual, '__proto__'), false);
+  assert.deepEqual(Object.keys(actual.spritemap), map.entries.map(e => e.id));
+  assert.equal(Object.hasOwn(actual.spritemap, '__proto__'), false);
+  for (const entry of map.entries) {
+    assert.deepEqual(Object.keys(actual.spritemap[entry.id]).sort(), ['end', 'loop', 'start']);
+    assert.equal(Object.hasOwn(actual.spritemap[entry.id], '__proto__'), false);
+  }
+});
+
 test('missing required fields on root, audio and entries report malformed or missing fields', () => {
   const cases = [
     ['missing root field', m => { delete m.channels; }, /audio sprite: map has malformed or missing fields/],

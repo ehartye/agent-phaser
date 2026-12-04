@@ -4,7 +4,7 @@ A Phaser 4.2.1 build of a small sample scene (a campfire, a courier and audio) p
 
 - `phaser/` the campfire and courier through Phaser's Aseprite loader, audio through the agent-beeps player. 2D only.
 - `../campfire/` the campfire atlas the page loads: `dist/campfire.png` and `dist/campfire.atlas.json`, built with agent-sprites (see its README).
-- `ci/pages-audio.yml` a GitHub Pages workflow template for a game whose agent-beeps audio is fetched by lock and verified, never rendered in CI (see the ci-for-generated-assets reference of agent-engine:engine-asset-import).
+- `ci/pages-audio.yml` a GitHub Pages workflow template that validates delivered audio in `public/audio` (or a checksum-verified release artifact) directly without rendering in CI (see the ci-for-generated-assets reference of agent-engine:engine-asset-import).
 - `harness/` a runnable Phaser 4.2.1 test-harness template: debug API, manual frame loop, condition waits (`until`, `settle`, `elapsed`, `framesUntil`), a no-sleeps guard, a GPU smoke spec with `@gpu` tagging, and a CI workflow with a gating SwiftShader job and an advisory Firefox/WebKit job (see its README; tested on Chromium with a real GPU and SwiftShader, Firefox and WebKit untested).
 - `phaser-probes/` the browser probes behind the skills' `[tested]` labels, and `profiling/` the frame-budget tools.
 - `serve.mjs` a no-dependency static server for the workspace root. `verify.mjs` drives the Phaser page and writes a report.

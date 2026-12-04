@@ -49,9 +49,7 @@ zooms on scaled art, alongside a fractional source-scale-1 UI counterexample. It
 ### Mixed-density calculation and native binding
 
 Keep three spaces explicit: atlas/font **source pixels**, component **local coordinates**, and backbuffer **physical pixels**.
-Agent-sprites 0.88.0 introduced `pixelResolution`, `projectPixelPoint`, `projectPixelRect`, `quantizePhysicalPoint`
-and `quantizePhysicalRect` in `ui-runtime.mjs`. Current adoption follows the complete pin/availability guard in
-[shared UI API](../../phaser-architecture/references/shared-ui-api.md), including its distinct input/resolved context shapes. Its immutable
+Default to data-first (`ui-phaser.json`) handoffs; share resolution helpers (`pixelResolution`, `projectPixelPoint`, `projectPixelRect`, `quantizePhysicalPoint`, `quantizePhysicalRect`) via an independently versioned package per [shared UI API](../../phaser-architecture/references/shared-ui-api.md), noting its distinct input/resolved context shapes. The immutable
 descriptor has a caller-namespaced `id`, nonnegative integer `revision`, uniform positive `localToPhysical.scale`, finite
 `localToPhysical.origin`, and positive integer `physicalPixelsPerSourcePixel`. Rotation, shear and nonuniform transforms reject.
 The game chooses contexts, cameras and density; the helpers neither allocate nor discover them.

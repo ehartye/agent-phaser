@@ -69,7 +69,7 @@ the buses and which sting to ask for.
   (measured table and probe design: the audio-integration reference of agent-engine:engine-asset-import). Unlock on `pointerdown`, `keydown`, `touchend` and `click`.
   With a hand-driven frame loop (`game.loop.sleep()` plus `game.step`), keep running frames while waiting for audio: decoding finishes on the event loop. In the released player, fetch or decode failure reports `E_LOAD`; report it through the existing status UI and preserve its retry path.
 - [general] `document.visibilitychange` must reach the player (`player.setHidden(document.hidden)`).
-- [general] Do not render the audio in CI: commit the lock, push to the store and fetch by hash (the ci-for-generated-assets reference of agent-engine:engine-asset-import,
+- [general] Do not render audio in CI: validate delivered audio directly in `public/audio` (or a checksum-verified release artifact; the ci-for-generated-assets reference of agent-engine:engine-asset-import,
   template [`examples/web/ci/pages-audio.yml`](../../../examples/web/ci/pages-audio.yml)). The decoded set is the memory budget; since player 4 (agent-beeps 0.9.0) it evicts least-recently-used
   assets past `memoryBudgetBytes` when that option is set (the audio-memory-and-wiring reference of agent-engine:engine-asset-import). Gate the hosted build on a test that every catalogue entry has its file and the folder stays
   inside a size budget.
