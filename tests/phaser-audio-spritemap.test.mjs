@@ -47,10 +47,38 @@ test('frame arithmetic follows integer positions at a non-divisible sample rate'
   assert.equal(result.spritemap.high.end, 80822 / 44101);
 });
 
+test('additive metadata fields on root, audio and entries are ignored without mutating output', () => {
+  const extended = structuredClone(map);
+  extended.seconds = 1.7;
+  extended.producer = { name: 'agent-beeps', version: '0.99.0' };
+  extended.audio.url = 'inferred.wav';
+  extended.audio.bytes = 163244;
+  extended.entries[0].start = 0;
+  extended.entries[0].tags = ['ui', 'tone'];
+  extended.entries[2].label = 'high-loop';
+  const expected = spritemapFromMap(map, urls);
+  const actual = spritemapFromMap(extended, urls);
+  assert.deepEqual(actual, expected);
+  assert.deepEqual(Object.keys(actual).sort(), ['resources', 'spritemap']);
+  assert.deepEqual(Object.keys(actual.spritemap.low).sort(), ['end', 'loop', 'start']);
+});
+
+test('missing required fields on root, audio and entries report malformed or missing fields', () => {
+  const cases = [
+    ['missing root field', m => { delete m.channels; }, /audio sprite: map has malformed or missing fields/],
+    ['missing audio field', m => { delete m.audio.sha256; }, /audio sprite: audio has malformed or missing fields/],
+    ['missing entry field', m => { delete m.entries[0].sourceFrames; }, /audio sprite: entry has malformed or missing fields/],
+  ];
+  for (const [name, mutate, pattern] of cases) {
+    const changed = structuredClone(map);
+    mutate(changed);
+    assert.throws(() => spritemapFromMap(changed, urls), pattern, name);
+  }
+});
+
 test('malformed maps refuse the released schema, format, identity and integer-range boundaries', async t => {
   const mutations = [
     ['unknown schema', m => { m.schema = 'beeps/audio-sprite@2'; }],
-    ['unknown field', m => { m.seconds = 1; }],
     ['missing field', m => { delete m.channels; }],
     ['string rate', m => { m.sampleRate = '48000'; }],
     ['nonfinite rate', m => { m.sampleRate = Infinity; }],
@@ -62,7 +90,7 @@ test('malformed maps refuse the released schema, format, identity and integer-ra
     ['unsafe frames', m => { m.frames = Number.MAX_SAFE_INTEGER + 1; }],
     ['packed size limit', m => { m.frames = Math.floor((64 * 1024 * 1024 - 44) / 2) + 1; }],
     ['incorrect gap', m => { m.gapFrames--; }],
-    ['unknown audio field', m => { m.audio.url = 'inferred.wav'; }],
+    ['missing audio field', m => { delete m.audio.file; }],
     ['lossy encoding', m => { m.audio.encoding = 'opus'; }],
     ['malformed audio hash', m => { m.audio.sha256 = 'A'.repeat(64); }],
     ['nested audio path', m => { m.audio.file = 'nested/tones.wav'; }],
@@ -79,7 +107,7 @@ test('malformed maps refuse the released schema, format, identity and integer-ra
     ['reserved prototype', m => { m.entries[0].id = 'prototype'; }],
     ['overlong ID', m => { m.entries[0].id = 'a'.repeat(65); }],
     ['numeric ID', m => { m.entries[0].id = 1; }],
-    ['unknown entry field', m => { m.entries[0].start = 0; }],
+    ['missing entry field', m => { delete m.entries[0].startFrame; }],
     ['negative start', m => { m.entries[0].startFrame = -1; }],
     ['fractional start', m => { m.entries[1].startFrame += 0.5; }],
     ['overlap', m => { m.entries[1].startFrame--; }],

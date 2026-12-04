@@ -8,8 +8,8 @@ const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 
 function object(value, keys, name) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)
-    || Object.keys(value).length !== keys.length || !keys.every(key => Object.hasOwn(value, key))) {
-    fail(`${name} has malformed or unknown fields`);
+    || !keys.every(key => Object.hasOwn(value, key))) {
+    fail(`${name} has malformed or missing fields`);
   }
   return value;
 }

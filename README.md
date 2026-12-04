@@ -18,7 +18,7 @@ Phaser is the right tool and `agent-engine:engine-asset-import` for the other ta
 
 ## Status
 
-Early (0.1.13). Ten skills. This is the first release of the Phaser skills as their own plugin; they were developed in
+Early (0.1.14). Ten skills. This is the first release of the Phaser skills as their own plugin; they were developed in
 agent-engine up to 0.33.0, and their history is kept here. Phaser 4.2.1 is the pinned version. Nothing in the skills is
 specific to one game.
 
@@ -44,17 +44,23 @@ GL1/GL2 probe is bounded pixel and API evidence, not a full sample-scene or perf
 ## Dependency corrections
 
 The [selection reference](skills/engine-phaser/references/dependency-patches.md) maps every shipped Phaser 4.2.1 correction
-to its feature, symptom, patch ID, fixed composition order, verification command and upstream removal condition. Select IDs explicitly:
+to its feature, symptom, patch ID, fixed composition order, verification command and upstream removal condition.
+
+Target projects should own standard `.patch` files committed in the game repository and applied by their package manager
+(`patch-package` for npm/yarn, or `pnpm patch` / `patchedDependencies` for pnpm) rather than wiring `patch-phaser.mjs` into
+`postinstall`. Use `examples/node/patch-phaser.mjs` as a one-time reference generator and verifier on a clean `phaser@4.2.1`
+install, then capture and commit the `.patch` file:
 
 ```sh
 node examples/node/patch-phaser.mjs /path/to/game/node_modules/phaser --patches gamepad-held-input,gamepad-lifecycle
 node examples/node/patch-phaser.mjs /path/to/game/node_modules/phaser --patches gamepad-held-input,gamepad-lifecycle --verify
+npx patch-package phaser
 ```
 
-Apply stages and validates the full selected composition before writing installed files. Verify uses temporary copies, leaves
-the supplied dependency unchanged, and exits nonzero for uncorrected or unknown input. There is no automatic selection or download.
-Run from this checkout or use an absolute entrypoint path, retaining the shipped layout for its installer imports. Existing individual
-installers remain available. Apply after installation and before bundler optimization; recreate an existing optimized cache afterward.
+Apply stages and validates the full selected composition before writing files. Verify uses temporary copies, leaves the
+supplied dependency unchanged, and exits nonzero for uncorrected or unknown input. There is no automatic selection or download.
+Existing individual installers remain available as reference generators. Apply patches after installation and before bundler
+optimization; recreate an existing optimized cache afterward.
 
 ## Probes and harness
 
