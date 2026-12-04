@@ -26,11 +26,9 @@ it.
 - [general] Use the tool's exported metrics (agent-sprites `ui-phaser.json`: advances, frame rectangles, texture coordinates per tone) and
   register each tone as a `BitmapFont` with `cache.bitmapFont.add(key, { data, texture, frame: '__BASE', fromAtlas: false })`. **A tone
   is a different set of glyph frames, never a tint.**
-- [general] Agent-sprites 0.88.0 introduced `ui-runtime.mjs` with `normalizeBitmapFont`, `bitmapLineWidth`, `wrapBitmapText`,
-  `measureBitmapText` and `placeBitmapText`. Normalize once per loaded font; the immutable snapshot preserves advances, authored
-  tones, atlas rectangles and trim offsets. Use the same calculations for Node layout and native binding instead of maintaining
-  another metrics implementation. Current family/native adoption uses the complete versioned software pin and availability guard in the
-  [shared UI API](../../phaser-architecture/references/shared-ui-api.md). Keep existing native adapters until their required export and downstream parity are verified.
+- [general] Default to consuming exported `ui-phaser.json` font metrics directly; when multiple games share layout helpers (`normalizeBitmapFont`,
+  `bitmapLineWidth`, `wrapBitmapText`, `measureBitmapText`, `placeBitmapText`), adopt them via an independently versioned package rather than vendoring plugin directories (see
+  [shared UI API](../../phaser-architecture/references/shared-ui-api.md)). Normalize once per loaded font so Node layout and native binding share one advances/tones/trim-offset snapshot. Keep existing native adapters until downstream parity is verified.
 - [general] A single-density native path can draw one `BitmapText` per wrapped line at font scale 1 and integer offsets. A contextual adapter
   consumes the plan in its declared space, including fractional local destinations. Retain game-authored newline/tab/empty,
   trailing-advance, line-height/spacing and terminal-space policies explicitly; defaults do not prove legacy parity. Keep fitting,
@@ -47,11 +45,7 @@ not a tile multiple build the panel from nine whole-pixel pieces instead: four c
 whole source pixels. Take insets, padding, minimum sizes and painted bounds from the tool's export; there should be no size in the UI
 code that came from looking at the art. (A flat single-colour shadow plate has no detail, so `NineSlice` is fine there.)
 
-Prefer the same pinned sprites runtime's `planNineSlice` and `iterateNineSliceTiles` for portable skin geometry, then bind the
-source crops and local/physical destinations to native rendering. Preserve authored padding/minimum-size policy in the adapter;
-the pure planner does not infer a minimum. Existing Canvas wrappers keep their positive-integer guards and defaults.
-Attribute a copied runtime's software source/version separately from the font/skin art manifest. Updating pure helper code does
-not require regenerating font images or relabeling historical PNGs with a new producer version.
+For portable skin geometry (`planNineSlice`, `iterateNineSliceTiles`), follow the same data-first (`ui-phaser.json`) or independently versioned package boundary, then bind source crops and local/physical destinations natively. Preserve authored padding/minimum-size policy in the adapter; the pure planner does not infer a minimum. Existing Canvas wrappers keep their positive-integer guards and defaults. Track runtime package versions separately from art manifests: updating helper code does not regenerate font images or relabel historical PNGs.
 
 - [general] Declare the modal backdrop policy. **Strict palette mode** uses hard-alpha dither in a `TileSprite`, aligned to whole physical blocks; change density patterns to fade, keeping object alpha 1. A **translucent backdrop exception** may use a rectangle only inside the declared scrim region, with underlay, alpha token, indexed fade samples and blended-colour budget. It does not relax opaque chrome or raw-source checks.
 - [tested] `phaser-pixel-ui-panels.mjs` measures steady states and ten samples per policy: exact dither palette/blocks versus two declared blended colours, alpha at most `144 / 255`. The opaque-underlay WebGL fixture establishes no arbitrary-backdrop, readability or accessibility claim; see [policy evidence](panels-nine-slice-and-graphics.md#modal-backdrop-policies).

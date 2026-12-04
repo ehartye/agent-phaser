@@ -19,11 +19,12 @@
 - [tested] [patch-phaser.mjs](../../../examples/node/patch-phaser.mjs) composes the shipped installers in fixed order as a one-time generator and verifier. `node --test tests/phaser-patch-orchestrator.test.mjs` covers single/subset/full selections, idempotence, LF/CRLF, preflight refusal, verify hashes and temp cleanup.
 - [general] Target projects should commit repo-owned package-manager `.patch` files (`patch-package` for npm/yarn, `pnpm patch` / `patchedDependencies` for pnpm) instead of calling `patch-phaser.mjs` from `postinstall`. That keeps installs self-contained in CI and contributor checkouts with no runtime path into `agent-phaser`.
 
-Generate a `.patch` once against a clean `phaser@4.2.1` install, verify it, and commit the result (keep `patch-phaser.mjs` beside its `skills/` directory while generating; copying it alone drops its imports):
+Generate a `.patch` once against a clean `phaser@4.2.1` install, verify it, then switch to the game directory to capture and commit the patch (keep `patch-phaser.mjs` beside its `skills/` directory while generating; copying it alone drops its imports):
 
 ```sh
 node examples/node/patch-phaser.mjs /path/to/game/node_modules/phaser --patches gamepad-held-input,gamepad-lifecycle
 node examples/node/patch-phaser.mjs /path/to/game/node_modules/phaser --patches gamepad-held-input,gamepad-lifecycle --verify
+cd /path/to/game
 npx patch-package phaser
 # pnpm: run `pnpm patch phaser@4.2.1`, apply to the edit dir, then `pnpm patch-commit <edit-dir>`
 ```

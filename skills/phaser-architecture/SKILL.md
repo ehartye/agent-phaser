@@ -7,8 +7,9 @@ description: Coordinate architecture across more than one Phaser game and the to
 
 Keep architecture guidance encapsulated in agent-engine. The games own their rules,
 content and native bindings; the asset and testing tools own their reusable capabilities.
-This skill supplies coordination guidance. Runtime exports belong to their producer;
-the linked API reference distinguishes released contracts from unreleased candidates.
+This skill supplies coordination guidance. Default to pure data handoffs (`PNG`, atlas,
+`ui-phaser.json`, standard JSON schemas); adopt an independently versioned package only
+when shared runtime code is genuinely needed.
 
 Read only the reference needed for the decision.
 
