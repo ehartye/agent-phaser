@@ -2,23 +2,21 @@
 
 ## Availability and owners
 
-- [documented] **Authenticated agent-sprites 0.99.0**: released source `b6ceb6f0a28b231bf416c185a69e140501a28700`. Hosts independently verify their complete pin and adoption contract.
+- [general] Default to pure standard data handoffs (`PNG` + atlas + `ui-phaser.json`, plus font/skin exports) owned by the asset pipeline and consumed natively by each game, without vendoring plugin directories or pinning plugin semver. Reach for an independently versioned package only when shared runtime code is genuinely needed across multiple games.
 
-| Boundary | Owner and availability | Consumer responsibility |
+| Boundary | Owner and handoff | Consumer responsibility |
 | --- | --- | --- |
-| Theme/components/layout/interaction/mounts | Sprites 0.99.0; `ui-index.mjs` + declarations | Pin software; supply content/contexts/ports/actions |
-| Font/skin art | Sprites; separate exports | Immutable art; historical receipts |
-| Playbot evidence | Tests 0.4.1; `playbot-contract.mjs` + declaration | Directors/adapters/input/outcomes |
-| Architecture/adoption | Agent-engine | Native engine/project owners |
+| Font/skin art and UI data | Asset pipeline (`PNG` + atlas + `ui-phaser.json`) | Consume versioned data contracts; immutable art and historical receipts |
+| Optional shared UI runtime | Independently versioned package (when genuinely needed) | Depend via package manager; supply content/contexts/ports/actions |
+| Playbot evidence contracts | Standard JSON schemas (`playbot-config@1`, `playbot-result@1`) | Directors/adapters/input/outcomes; optional versioned helper package |
+| Architecture/adoption | Agent-engine / `phaser-architecture` | Native engine/project owners |
 | Rules/session/content/composition | Each game | One action owner/lifecycle |
 
-## Complete software pin and authentication
+## Data-first handoff and decoupled packages
 
-- [documented] `server/build/ui-software.mjs` exports `publishUiSoftware({output})` and `UI_SOFTWARE_FILES`: **16 payloads + manifest = 17 files**. `ui-runtime`, `ui-action-group`, `ui-theme`, `ui-components`, `ui-layout`, `ui-interaction`, `ui-phaser-runtime`, `ui-index` each have `.mjs`/`.d.mts`. Copy all; browsers import `ui-index.mjs`, not the Node publisher.
-- [documented] `ui-software-manifest.json`: format `agent-sprites/ui-software@1`, schema `1`, producer version, bytes/SHA-256, `sha256-ui-software-v1` identity. Hash input: `JSON.stringify({version: manifest.producer.version, files: manifest.files})`, producer file order. Publication verifies prior bytes, rejects modifications/collisions/links, writes manifest last.
-- [general] Against a trusted release, verify source/version, inventory, byte counts/digests and aggregate identity. A manifest cannot authenticate origin. Reverify copied/packed bytes; update all files without mixed versions or vendor patches.
-- [documented] Run `node scripts/sprite.js ui-runtime-export --out <isolated-pin> --json`, then `node scripts/sprite.js ui-runtime-export --out <isolated-pin> --verify --json` in the authenticated checkout. Rebuilt producer bytes must yield `ok: true`, `checked: 17`, empty `missing`/`differing`. A changed module in an owned copy must fail naming that payload; reverify the untouched original. This authenticates software, not adoption.
-- [general] Software updates neither regenerate art nor relabel historical receipts. Keep identities separate. Producers verify publication; consumers verify loading/delivery.
+- [general] By default, cross the tool-to-game boundary with pure data files: exported `PNG` sheets, atlas JSON and `ui-phaser.json` theme/layout/font descriptors. Each game loads and renders those standard artifacts with its own native Phaser code, avoiding multi-file vendored copies and plugin-version locks.
+- [general] When multiple games genuinely need shared layout, theme or interaction runtime code, publish and consume it as an independently versioned package managed through the game's normal package manager and lockfile rather than copying plugin directories or hand-maintaining vendor manifest closures.
+- [general] Keep art/data asset identity separate from runtime package versions. Updating shared UI code neither regenerates exported art nor relabels historical receipts; producers verify package releases and consumers verify loading, rendering and delivery in their own game.
 
 ## Actual APIs and native ports
 
@@ -56,8 +54,6 @@
 
 ## Verification boundary
 
-- [general] Generic producer code/fixtures contain no consumer names, paths, assets or special cases. Producer verification and packaging checks suffice to release; consumer acceptance is independent.
-- [general] Producer invariants stay central; consumers verify assets, paint/input, modal/text bridge, contexts, extension/cleanup and real transaction/refusal. Retire only mapped duplicates.
-- [documented] Producer `tests/engine/ui-phaser-runtime.test.js` owns preparation preservation, reconciliation retirement and cleanup errors. `scripts/test-ui-native.mjs` covers WebGL/Canvas, night/day, context revision, exact pixels, input and teardown. SwiftShader establishes neither hardware performance nor consumer mixed composition. Reuse these owners; add no duplicate probe.
-
-- [documented] Sprites owns closure/receipts in `tests/cli/ui-software.test.js`, strict Phaser types in `tests/fixtures/ui-software-consumer.mts`. Engine checks docs, not sketch compilation/native adoption.
+- [general] Generic producer code, data schemas and fixtures contain no consumer names, paths, assets or special cases. Producer schema/package checks suffice to release; consumer acceptance is independent.
+- [general] Producer invariants stay central; consumers verify data loading (`PNG`, atlas, `ui-phaser.json`), paint/input, modal/text bridge, contexts, extension/cleanup and real transaction/refusal. Retire only mapped duplicates.
+- [general] When adopting an independently versioned UI package, rely on the package's own unit, type and standalone WebGL/Canvas fixture suites for preparation preservation, reconciliation retirement and cleanup invariants rather than duplicating generic producer probes in every game. SwiftShader establishes neither hardware performance nor consumer mixed composition.
